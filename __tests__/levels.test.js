@@ -1,5 +1,7 @@
+
 // add tests for levels.js
 
+import { SYMBOLS, SYMBOL_TO_CLASS } from '../src/constants.js';
 import { LEVELS, getLevelConfig } from '../src/levels.js';
 
 describe('LEVELS', () => {
@@ -104,15 +106,33 @@ describe('LEVELS', () => {
     });
   });
 
-  test('objectives have valid symbols and counts', () => {
-    LEVELS.forEach(level => {
-      level.objectives.forEach(obj => {
-        expect(typeof obj.symbol).toBe('string');
-        expect(typeof obj.label).toBe('string');
-        expect(typeof obj.count).toBe('number');
-        expect(obj.count).toBeGreaterThan(0);
-      });
-    });
+  test('every level has valid limits and unique, correctly labelled objectives', () => {
+    const labels = {
+      '🎵': 'musicalNote',
+      '🎹': 'piano',
+      '🎻': 'violin',
+      '🎷': 'saxophone',
+      '🎺': 'trumpet',
+      '🥁': 'drum'
+    };
+
+    for (const { moves, timer, objectives } of LEVELS) {
+      expect(Number.isInteger(moves)).toBe(true);
+      expect(moves).toBeGreaterThan(0);
+      expect(Number.isInteger(timer)).toBe(true);
+      expect(timer).toBeGreaterThan(0);
+
+      const seen = new Set();
+      for (const { symbol, label, count } of objectives) {
+        expect(SYMBOLS).toContain(symbol);
+        expect(SYMBOL_TO_CLASS[symbol]).toEqual(expect.stringMatching(/^cell-.+$/));
+        expect(label).toBe(labels[symbol]);
+        expect(Number.isInteger(count)).toBe(true);
+        expect(count).toBeGreaterThanOrEqual(1);
+        expect(seen.has(symbol)).toBe(false);
+        seen.add(symbol);
+      }
+    }
   });
 
   test('getLevelConfig returns correct config for valid level index', () => {
